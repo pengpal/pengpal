@@ -281,12 +281,40 @@ def still(s):
 
 
 def header(p, theme):
-    s, end, y = 1.3, 420, 108
+    """As wide as a README, so the line runs from edge to edge."""
+    s, end, y = 1.6, 772, 130
     left = (end - p["width"] * s) / 2
     pts = [(2, y)] + place(shape(p), left, y, s)
     stops = [(len(pts), f'<g transform="translate({num(left)} {y}) scale({s})">{extra(p, theme)}</g>', under(p, theme, left, y, s))]
     pts.append((end, y))
-    return svg(480, 132, drawn(pts, stops, theme, 4.4, 1.8, 1), p["label"], 1.8, 24)
+    return again(svg(830, 154, drawn(pts, stops, theme, 5, 2.4, 1), p["label"], 2.4, 24), 2.4)
+
+
+HOLD, FADE = 10, 1  # seconds the finished picture stays, then takes to fade before the next round
+
+
+def again(s, dur):
+    """Draw, hold, fade and start over. A README picture can't tell when someone scrolls to it,
+    so it repeats and whoever stops at the end of the page gets to see it drawn."""
+    cycle = dur + HOLD + FADE + .3
+    at = lambda t: f"{100 * t / cycle:.2f}%"
+    frames = []
+
+    def appear(m):
+        t = float(m[1])
+        frames.append(f".x{len(frames)}{{animation:x{len(frames)} {cycle:.2f}s linear infinite}}"
+                      f"@keyframes x{len(frames)}{{0%,{at(t)}{{opacity:0}}{at(t + (.01 if m[2] else .2))},to{{opacity:1}}}}")
+        return f'<g class="x{len(frames) - 1}">'
+
+    s = re.sub(r'<g class="x" style="animation-delay:([\d.]+)s(;animation-duration:\.01s)?">', appear, s)
+    loop = (f".l{{stroke-dasharray:1 1.1;animation:l {cycle:.2f}s linear infinite}}@keyframes l{{0%{{stroke-dashoffset:1}}{at(dur)},to{{stroke-dashoffset:0}}}}\n"
+            f".m{{animation:m {cycle:.2f}s linear infinite}}@keyframes m{{0%,{at(dur)}{{visibility:visible}}{at(dur + .01)},to{{visibility:hidden}}}}\n"
+            f".c{{animation:c {cycle:.2f}s linear infinite}}@keyframes c{{0%,{at(dur + HOLD)}{{opacity:1}}{at(dur + HOLD + FADE)},to{{opacity:0}}}}\n"
+            + "\n".join(frames) + "\n")
+    s = s.replace(DRAW.replace("DUR", f"{dur:.2f}"), loop)
+    s = s.replace(f'<animateMotion dur="{dur:.2f}s" fill="freeze" calcMode="paced">',
+                  f'<animateMotion dur="{cycle:.2f}s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;{dur / cycle:.4f};1">')
+    return s.replace("</style>", '</style><g class="c">').replace("</svg>", "</g></svg>")
 
 
 def drawing(p, theme, w, h, x, y, s, width):
