@@ -354,8 +354,7 @@ def main():
     star = by_repo[data["featured"]]
     newest = [by_repo[r] for r in data["newest"]] or [p for p in reversed(projects) if p is not star][:3]
     (ART / "headers").mkdir(parents=True, exist_ok=True)
-    for old in ART.rglob("*.svg"):
-        old.unlink()
+    made = {ART / "avatar.svg"}
     for name, theme in THEMES.items():
         files = {"line": line(projects, 880, theme), "line-narrow": line(projects, 350, theme),
                  "hi": words("Hi, I'm pengpal.", 34, theme), "newest": words("Newest on the line", 20, theme),
@@ -364,8 +363,11 @@ def main():
         files |= {f"work-{p['repo']}": work(p, theme) for p in newest}
         files |= {f"headers/{repo}": header(p, theme) for p in projects for repo in [p["repo"], *p.get("also", [])]}
         for f, s in files.items():
+            made.add(ART / f"{f}-{name}.svg")
             (ART / f"{f}-{name}.svg").write_text(s)
     (ART / "avatar.svg").write_text(avatar())
+    for old in set(ART.rglob("*.svg")) - made:
+        old.unlink()
     about = lambda p: f"{p['repo']}: {' '.join(p['about'])}"
     readme = [picture("line", "One line that draws a letter p, then " + ", ".join(p["label"] for p in projects) + ", and ends at a pencil", "line-narrow"),
               picture("hi", "Hi, I'm pengpal."), "That's me, humming at the start of the line.<br>The first stretch is from my student days, when I'd show up with an idea and friends would jump in.<br>I still like making little things with code, and every time I finish one, the line gets longer.",
