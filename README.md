@@ -6,7 +6,7 @@
   <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="art/line-narrow-dark.svg">
   <source media="(max-width: 600px)" srcset="art/line-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="art/line-dark.svg">
-  <img src="art/line-light.svg" alt="One line that draws a letter p, then good-deal, gameboy, louvre, callme, e-cga, todo, emoodtion, blue-cloud, tiny-pal, and ends at a pencil">
+  <img src="art/line-light.svg" alt="One line that draws a letter p, then good-deal, gameboy, louvre, callme, e-cga, todo, emoodtion, moodment, blue-cloud, tiny-pal, and ends at a pencil">
 </picture>
 
 <picture>
@@ -33,8 +33,8 @@ That's me, humming at the start of the line.<br>The first stretch is from my stu
 <p>
 <a href="https://github.com/pengpal/the-blue-cloud#gh-light-mode-only"><img src="art/work-the-blue-cloud-light.svg" alt="the-blue-cloud: Send a form up to the faculty, see where it is"></a>
 <a href="https://github.com/pengpal/the-blue-cloud#gh-dark-mode-only"><img src="art/work-the-blue-cloud-dark.svg" alt="the-blue-cloud: Send a form up to the faculty, see where it is"></a>
+<a href="https://github.com/pengpal/moodment#gh-light-mode-only"><img src="art/work-moodment-light.svg" alt="moodment: Check in on how you feel, find help close by"></a>
+<a href="https://github.com/pengpal/moodment#gh-dark-mode-only"><img src="art/work-moodment-dark.svg" alt="moodment: Check in on how you feel, find help close by"></a>
 <a href="https://github.com/pengpal/emoodtion#gh-light-mode-only"><img src="art/work-emoodtion-light.svg" alt="emoodtion: Tell it how your day feels, it remembers for you"></a>
 <a href="https://github.com/pengpal/emoodtion#gh-dark-mode-only"><img src="art/work-emoodtion-dark.svg" alt="emoodtion: Tell it how your day feels, it remembers for you"></a>
-<a href="https://github.com/pengpal/nestjs-todo#gh-light-mode-only"><img src="art/work-nestjs-todo-light.svg" alt="nestjs-todo: A to-do list that nags when things are overdue"></a>
-<a href="https://github.com/pengpal/nestjs-todo#gh-dark-mode-only"><img src="art/work-nestjs-todo-dark.svg" alt="nestjs-todo: A to-do list that nags when things are overdue"></a>
 </p>

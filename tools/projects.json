@@ -85,6 +85,17 @@
       "extra": "<g class='e' fill='{ink}'><circle cx='42' cy='-39' r='3'/><circle cx='64' cy='-39' r='3'/></g><path d='M46 -28Q53 -21 60 -28' stroke='{ink}' stroke-width='3'/>"
     },
     {
+      "repo": "moodment",
+      "label": "moodment",
+      "about": [
+        "Check in on how you feel,",
+        "find help close by"
+      ],
+      "width": 92,
+      "line": "M0 0H28C41 0 69 -23 69 -45C69 -59 59 -68 46 -68C33 -68 23 -59 23 -45C23 -23 51 0 64 0H92",
+      "extra": "<circle cx='46' cy='-45' r='8.6' fill='{green}'/>"
+    },
+    {
       "repo": "the-blue-cloud",
       "label": "blue-cloud",
       "about": [
