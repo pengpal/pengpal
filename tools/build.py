@@ -363,7 +363,10 @@ def picture(name, alt, narrow=None):
     dark, small, calm = "(prefers-color-scheme: dark)", "(max-width: 600px)", "(prefers-reduced-motion: reduce)"
     rows = [([dark], f"{name}-dark")]
     if narrow:
-        rows = [([calm, dark, small], f"{narrow}-still-dark"), ([calm, small], f"{narrow}-still-light"),
+        # When someone fixes GitHub to dark, it drops every other condition and takes the first dark row,
+        # so the full-width drawing has to come first.
+        rows = [([dark, "(min-width: 601px)", "(prefers-reduced-motion: no-preference)"], f"{name}-dark"),
+                ([calm, dark, small], f"{narrow}-still-dark"), ([calm, small], f"{narrow}-still-light"),
                 ([calm, dark], f"{name}-still-dark"), ([calm], f"{name}-still-light"),
                 ([dark, small], f"{narrow}-dark"), ([small], f"{narrow}-light")] + rows
     sources = "".join(f'  <source media="{" and ".join(m)}" srcset="art/{f}.svg">\n' for m, f in rows)

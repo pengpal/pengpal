@@ -1,4 +1,5 @@
 <picture>
+  <source media="(prefers-color-scheme: dark) and (min-width: 601px) and (prefers-reduced-motion: no-preference)" srcset="art/line-dark.svg">
   <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark) and (max-width: 600px)" srcset="art/line-narrow-still-dark.svg">
   <source media="(prefers-reduced-motion: reduce) and (max-width: 600px)" srcset="art/line-narrow-still-light.svg">
   <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="art/line-still-dark.svg">
