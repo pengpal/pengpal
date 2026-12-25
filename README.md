@@ -6,7 +6,7 @@
   <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="art/line-narrow-dark.svg">
   <source media="(max-width: 600px)" srcset="art/line-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="art/line-dark.svg">
-  <img src="art/line-light.svg" alt="One line that draws a letter p, then good-deal, gameboy, louvre, callme, e-cga, todo, emoodtion, moodment, blue-cloud, tiny-pal, and ends at a pencil">
+  <img src="art/line-light.svg" alt="One line that draws a letter p, then good-deal, gameboy, louvre, callme-20th, e-cga, todo, emoodtion, moodment, blue-cloud, tiny-pal, and ends at a pencil">
 </picture>
 
 <picture>
