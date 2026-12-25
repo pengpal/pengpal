@@ -1,6 +1,6 @@
 """Draws the line, the avatar and the repo headers, then writes README.md.
 
-Edit projects.json (oldest project first), then run:  python3 tools/build.py
+Edit projects.json (oldest project first; "also" lists more repos of the same project), then run:  python3 tools/build.py
 Needs fonttools, because the lettering is turned into shapes.
 """
 import json, math, re
@@ -101,12 +101,15 @@ def length(pts):
     return sum(math.dist(a, b) for a, b in zip(pts, pts[1:]))
 
 
-def wobble(pts, seed=None):
-    """Bend a stroke a little, as if by hand. Both ends stay where they were."""
+def wobble(pts, amount=.9):
+    """Bend a stroke a little, as if by hand. Both ends stay where they were.
+
+    The bend depends on where a point is, so a stroke that goes back over itself still looks like one line."""
+    def noise(x, y, s):
+        return math.sin(x * .061 + y * .043 + s) + .5 * math.sin(x * .113 - y * .127 + s * 2.3)
+
     total = length(pts)
-    seed = total * .37 if seed is None else seed
-    noise = lambda a, s: math.sin(a * .071 + s) + .6 * math.sin(a * .163 + s * 2.3)
-    n, out, j, done = max(3, round(total / 3)), [], 0, 0
+    n, out, j, done = max(3, round(total / 2)), [], 0, 0
     for i in range(n + 1):
         at = total * i / n
         while j < len(pts) - 2 and done + math.dist(pts[j], pts[j + 1]) < at:
@@ -115,12 +118,40 @@ def wobble(pts, seed=None):
         a, b = pts[j], pts[j + 1]
         step = math.dist(a, b)
         t = min(1, (at - done) / step) if step else 0
-        k = .75 * max(0, min(1, at / 14, (total - at) / 14))
-        out.append((a[0] + (b[0] - a[0]) * t + k * noise(at, seed), a[1] + (b[1] - a[1]) * t + k * noise(at, seed + 4)))
+        x, y = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+        k = amount * max(0, min(1, at / 14, (total - at) / 14))
+        out.append((x + k * noise(x, y, 1), y + k * noise(x, y, 5)))
     d = f"M{num(out[0][0])} {num(out[0][1])}"
     for p, q in zip(out[1:-1], out[2:]):
         d += f"Q{num(p[0])} {num(p[1])} {num((p[0] + q[0]) / 2)} {num((p[1] + q[1]) / 2)}"
     return d + f"L{num(out[-1][0])} {num(out[-1][1])}"
+
+
+def soften(pts, turn=3.2):
+    """Round every corner the way a moving pen does. Both ends stay where they were."""
+    total, step = length(pts), .8
+    n, even, j, done = max(2, round(total / step)), [], 0, 0
+    for i in range(n + 1):
+        at = total * i / n
+        while j < len(pts) - 2 and done + math.dist(pts[j], pts[j + 1]) < at:
+            done += math.dist(pts[j], pts[j + 1])
+            j += 1
+        a, b = pts[j], pts[j + 1]
+        d = math.dist(a, b)
+        t = min(1, (at - done) / d) if d else 0
+        even.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+    out = []
+    for i in range(n + 1):
+        w = min(turn, i * step / 2.5, (n - i) * step / 2.5) / step
+        k = min(int(w * 2.5), i, n - i)
+        near = [(math.exp(-.5 * (q / w) ** 2) if w else 1, even[i + q]) for q in range(-k, k + 1)]
+        whole = sum(g for g, _ in near)
+        out.append((sum(g * p[0] for g, p in near) / whole, sum(g * p[1] for g, p in near) / whole))
+    return out
+
+
+def shape(project):
+    return soften(flatten(project["line"])[0])
 
 
 def hand(d):
@@ -135,11 +166,17 @@ def place(pts, x, y, s):
     return [(x + a * s, y + b * s) for a, b in pts]
 
 
-def extra(project, theme):
-    s = project["extra"].replace("'", '"')
+def extra(project, theme, key="extra"):
+    """The small parts: "extra" goes over the line, "under" is color laid down behind it."""
+    s = project.get(key, "").replace("'", '"')
     for k, v in theme.items():
         s = s.replace("{" + k + "}", v)
     return re.sub(r'<path d="([^"]*)"', lambda m: f'<path d="{hand(m[1])}"', s)
+
+
+def under(project, theme, x, y, s):
+    art = extra(project, theme, "under")
+    return art and f'<g transform="translate({num(x)} {num(y)}) scale({s})">{art}</g>'
 
 
 def pencil(theme):
@@ -151,6 +188,9 @@ def pencil(theme):
 
 STYLE = """svg{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .e{transform-box:fill-box;transform-origin:center;animation:e 5.2s infinite}@keyframes e{0%,95%,to{transform:none}97.5%{transform:scaleY(.08)}}
+.glow{animation:glow 3.6s ease-in-out WAITs infinite}@keyframes glow{50%{opacity:.35}}
+.rays>*{animation:rays 4.4s ease-in-out WAITs infinite}@keyframes rays{0%,60%,to{opacity:1}30%{opacity:.25}}
+.snow>*{animation:snow 7s ease-in-out WAITs infinite}@keyframes snow{0%,50%,to{transform:none;opacity:1}74%{transform:translateY(7px);opacity:0}75%{transform:translateY(-6px);opacity:0}}
 """
 DRAW = """.l{stroke-dasharray:1 1.1;animation:l DURs linear both}@keyframes l{from{stroke-dashoffset:1}}
 .x{animation:x .2s both}@keyframes x{from{opacity:0}}
@@ -160,9 +200,18 @@ DRAW = """.l{stroke-dasharray:1 1.1;animation:l DURs linear both}@keyframes l{fr
 STILL = "@media (prefers-reduced-motion:reduce){*{animation:none!important}.m{display:none}}"
 
 
+def stagger(kind, count, wait, gap):
+    """Start each small part a little after the one before it."""
+    return "".join(f".{kind}>:nth-child({i + 1}){{animation-delay:{wait + i * gap:.2f}s}}" for i in range(count))
+
+
 def svg(w, h, body, title, dur=None, top=0):
     """top adds room above, so the pencil is not cut off while it draws the tall parts."""
-    css = STYLE + (DRAW.replace("DUR", f"{dur:.2f}") if dur else "") + STILL
+    wait = dur or 0  # the gentle movement begins once the line is drawn
+    css = STYLE.replace("WAIT", f"{wait:.2f}")
+    css += stagger("rays", 3, wait, .35) if 'class="rays"' in body else ""
+    css += stagger("snow", 5, wait, 1.3) if 'class="snow"' in body else ""
+    css += (DRAW.replace("DUR", f"{dur:.2f}") if dur else "") + STILL
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h + top}" viewBox="0 {-top} {w} {h + top}" role="img">'
             f"<title>{title}</title><style>{css}</style>{body}</svg>\n")
 
@@ -170,10 +219,12 @@ def svg(w, h, body, title, dur=None, top=0):
 def drawn(pts, stops, theme, width, dur, facing):
     """One unbroken stroke, a pencil that follows it, and things that appear once it has passed them.
 
-    stops is a list of (points drawn so far, svg)."""
+    stops is a list of (points drawn so far, svg over the line, svg under it)."""
     total = length(pts)
     body = f'<path id="l" class="l" pathLength="1" d="{wobble(pts)}" stroke="{theme["ink"]}" stroke-width="{width}"/>'
-    for n, art in stops:
+    for n, art, under in stops:
+        if under:
+            body = f'<g class="x" style="animation-delay:{dur * length(pts[:n]) / total:.2f}s">{under}</g>' + body
         body += f'<g class="x" style="animation-delay:{dur * length(pts[:n]) / total:.2f}s">{art}</g>'
     x, y = pts[-1]
     pen = pencil(theme)
@@ -182,10 +233,13 @@ def drawn(pts, stops, theme, width, dur, facing):
     return body
 
 
-def p_head(theme):
+# The letter p: up the stem, back down, once around the bowl, and out along the ground.
+P_LINE = ("M-14 28V-50V-23C-14 -53 32 -53 32 -23C32 -8 21 0 9 0C-3 0 -14 -8 -14 -23C-14 -8 -3 0 9 0H50")
+
+
+def p_face(theme):
     ink = theme["ink"]
-    return (stroke("M-14 -23C-14 -53 32 -53 32 -23C32 7 -14 7 -14 -23", 4, ink) + stroke("M-14 -50V28", 4, ink)
-            + f'<g class="e" fill="{ink}"><circle cx="2" cy="-25" r="2.8"/><circle cx="16" cy="-25" r="2.8"/></g>'
+    return (f'<g class="e" fill="{ink}"><circle cx="2" cy="-25" r="2.8"/><circle cx="16" cy="-25" r="2.8"/></g>'
             + stroke("M4 -15Q9 -11 14 -15", 2.4, ink)
             + f'<g fill="{BLUSH}"><circle cx="-1.500" cy="-20.500" r="2.700"/><circle cx="19.500" cy="-20.500" r="2.700"/></g>')
 
@@ -197,7 +251,8 @@ def note(color, head=(4.8, 3.8), stem="M4 0V-17C6 -11 13 -11 10 -4", width=2.6):
 
 def line(projects, w, theme):
     s, gap, x, y, facing = .88, 122, 76, 88, 1
-    pts, stops = [(35, y), (x, y)], []
+    pts = place(soften(flatten(P_LINE)[0], 1.6), 26, y, 1)
+    stops = [(len(pts), f'<g transform="translate(26 {y})">{p_face(theme)}</g>', "")]
     for p in projects:
         size = p["width"] * s
         if (facing > 0 and x + size > w - 50) or (facing < 0 and x - size < 50):
@@ -206,15 +261,16 @@ def line(projects, w, theme):
             pts += flatten(bend)[0][1:]
             x, y, facing = edge, y + gap, -facing
         left = x if facing > 0 else x - size
-        shape = place(flatten(p["line"])[0], left, y, s)
-        pts += shape if facing > 0 else shape[::-1]
+        drawn_shape = place(shape(p), left, y, s)
+        pts += drawn_shape if facing > 0 else drawn_shape[::-1]
         stops.append((len(pts), f'<g transform="translate({num(left)} {y}) scale({s})">{extra(p, theme)}</g>'
-                      + MEDIUM.path(left + size / 2, y + 20, 11.5, p["label"], theme["soft"], center=True)))
+                      + MEDIUM.path(left + size / 2, y + 20, 11.5, p["label"], theme["soft"], center=True),
+                      under(p, theme, left, y, s)))
         x += facing * size
     pts.append((x + facing * 18, y))
-    stops.append((len(pts), f'<g transform="translate(67 38) rotate(8)"><g class="n">{note(GREEN)}</g></g>'))
-    dur = min(6, length(pts) / 620)
-    body = f'<g transform="translate(26 88)">{p_head(theme)}</g>' + drawn(pts, stops, theme, 4, dur, facing)
+    stops.append((len(pts), f'<g transform="translate(67 38) rotate(8)"><g class="n">{note(GREEN)}</g></g>', ""))
+    dur = min(6, length(pts) / 760)
+    body = drawn(pts, stops, theme, 4, dur, facing)
     return svg(w, y + 34, body, "pengpal: " + ", ".join(p["label"] for p in projects), dur, 20)
 
 
@@ -227,14 +283,14 @@ def still(s):
 def header(p, theme):
     s, end, y = 1.3, 420, 108
     left = (end - p["width"] * s) / 2
-    pts = [(2, y)] + place(flatten(p["line"])[0], left, y, s)
-    stops = [(len(pts), f'<g transform="translate({num(left)} {y}) scale({s})">{extra(p, theme)}</g>')]
+    pts = [(2, y)] + place(shape(p), left, y, s)
+    stops = [(len(pts), f'<g transform="translate({num(left)} {y}) scale({s})">{extra(p, theme)}</g>', under(p, theme, left, y, s))]
     pts.append((end, y))
-    return svg(480, 132, drawn(pts, stops, theme, 4.4, 1.8, 1), p["repo"], 1.8, 24)
+    return svg(480, 132, drawn(pts, stops, theme, 4.4, 1.8, 1), p["label"], 1.8, 24)
 
 
 def drawing(p, theme, w, h, x, y, s, width):
-    return f'<g transform="translate({x} {y}) scale({s})">{stroke(p["line"], width, theme["ink"])}{extra(p, theme)}</g>'
+    return f'<g transform="translate({x} {y}) scale({s})">{extra(p, theme, "under")}<path d="{wobble(shape(p))}" stroke="{theme["ink"]}" stroke-width="{width}"/>{extra(p, theme)}</g>'
 
 
 def work(p, theme):
@@ -245,11 +301,11 @@ def work(p, theme):
 
 
 def featured_art(p, theme):
-    return svg(int(p["width"] * 1.9 + 20), 150, drawing(p, theme, 0, 0, 4, 140, 1.9, 2.3), p["repo"])
+    return svg(int(p["width"] * 1.8 + 20), 150, drawing(p, theme, 0, 0, 4, 142, 1.8, 3.2), p["repo"])
 
 
 def featured_text(p, theme):
-    body = MEDIUM.path(0, 40, 15, "Try this one first", theme["soft"]) + BOLD.path(0, 76, 30, p["repo"], theme["ink"])
+    body = MEDIUM.path(0, 40, 15, "This one's waving at you", theme["soft"]) + BOLD.path(0, 76, 30, p["repo"], theme["ink"])
     for i, t in enumerate(p["about"]):
         body += MEDIUM.path(0, 104 + i * 20, 15, t, theme["soft"])
     return svg(300, 150, body, p["repo"])
@@ -306,14 +362,14 @@ def main():
                  "featured": featured_art(star, theme), "featured-text": featured_text(star, theme)}
         files |= {f"{f}-still": still(files[f]) for f in ("line", "line-narrow")}
         files |= {f"work-{p['repo']}": work(p, theme) for p in newest}
-        files |= {f"headers/{p['repo']}": header(p, theme) for p in projects}
+        files |= {f"headers/{repo}": header(p, theme) for p in projects for repo in [p["repo"], *p.get("also", [])]}
         for f, s in files.items():
             (ART / f"{f}-{name}.svg").write_text(s)
     (ART / "avatar.svg").write_text(avatar())
     about = lambda p: f"{p['repo']}: {' '.join(p['about'])}"
     readme = [picture("line", "One line that draws a letter p, then " + ", ".join(p["label"] for p in projects) + ", and ends at a pencil", "line-narrow"),
-              picture("hi", "Hi, I'm pengpal."), "I make small things with code. This line is what I've made so far.",
-              "<br>", "<p>\n" + linked(star, ["featured", "featured-text"], ["", "Try this one first. " + about(star)]) + "\n</p>",
+              picture("hi", "Hi, I'm pengpal."), "That's me, humming at the start of the line.<br>The first stretch is from my student days, when I'd show up with an idea and friends would jump in.<br>I still like making little things with code, and every time I finish one, the line gets longer.",
+              "<br>", "<p>\n" + linked(star, ["featured", "featured-text"], ["", "This one's waving at you. " + about(star)]) + "\n</p>",
               "<br>", picture("newest", "Newest on the line"),
               "<p>\n" + "\n".join(linked(p, [f"work-{p['repo']}"], [about(p)]) for p in newest) + "\n</p>"]
     (ROOT / "README.md").write_text("\n\n".join(readme) + "\n")

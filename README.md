@@ -14,13 +14,13 @@
   <img src="art/hi-light.svg" alt="Hi, I'm pengpal.">
 </picture>
 
-I make small things with code. This line is what I've made so far.
+That's me, humming at the start of the line.<br>The first stretch is from my student days, when I'd show up with an idea and friends would jump in.<br>I still like making little things with code, and every time I finish one, the line gets longer.
 
 <br>
 
 <p>
-<a href="https://github.com/pengpal/tiny-pal#gh-light-mode-only"><img src="art/featured-light.svg" alt=""><img src="art/featured-text-light.svg" alt="Try this one first. tiny-pal: Tells you when a Claude Code job stops and needs you"></a>
-<a href="https://github.com/pengpal/tiny-pal#gh-dark-mode-only"><img src="art/featured-dark.svg" alt=""><img src="art/featured-text-dark.svg" alt="Try this one first. tiny-pal: Tells you when a Claude Code job stops and needs you"></a>
+<a href="https://github.com/pengpal/tiny-pal#gh-light-mode-only"><img src="art/featured-light.svg" alt=""><img src="art/featured-text-light.svg" alt="This one's waving at you. tiny-pal: Tells you when a Claude Code job stops and needs you"></a>
+<a href="https://github.com/pengpal/tiny-pal#gh-dark-mode-only"><img src="art/featured-dark.svg" alt=""><img src="art/featured-text-dark.svg" alt="This one's waving at you. tiny-pal: Tells you when a Claude Code job stops and needs you"></a>
 </p>
 
 <br>
@@ -31,10 +31,10 @@ I make small things with code. This line is what I've made so far.
 </picture>
 
 <p>
-<a href="https://github.com/pengpal/the-blue-cloud#gh-light-mode-only"><img src="art/work-the-blue-cloud-light.svg" alt="the-blue-cloud: Paperwork for a university faculty, out of a Facebook group"></a>
-<a href="https://github.com/pengpal/the-blue-cloud#gh-dark-mode-only"><img src="art/work-the-blue-cloud-dark.svg" alt="the-blue-cloud: Paperwork for a university faculty, out of a Facebook group"></a>
-<a href="https://github.com/pengpal/emoodtion#gh-light-mode-only"><img src="art/work-emoodtion-light.svg" alt="emoodtion: Slide to say how you feel, look back at it later"></a>
-<a href="https://github.com/pengpal/emoodtion#gh-dark-mode-only"><img src="art/work-emoodtion-dark.svg" alt="emoodtion: Slide to say how you feel, look back at it later"></a>
+<a href="https://github.com/pengpal/the-blue-cloud#gh-light-mode-only"><img src="art/work-the-blue-cloud-light.svg" alt="the-blue-cloud: Send a form up to the faculty, see where it is"></a>
+<a href="https://github.com/pengpal/the-blue-cloud#gh-dark-mode-only"><img src="art/work-the-blue-cloud-dark.svg" alt="the-blue-cloud: Send a form up to the faculty, see where it is"></a>
+<a href="https://github.com/pengpal/emoodtion#gh-light-mode-only"><img src="art/work-emoodtion-light.svg" alt="emoodtion: Tell it how your day feels, it remembers for you"></a>
+<a href="https://github.com/pengpal/emoodtion#gh-dark-mode-only"><img src="art/work-emoodtion-dark.svg" alt="emoodtion: Tell it how your day feels, it remembers for you"></a>
 <a href="https://github.com/pengpal/nestjs-todo#gh-light-mode-only"><img src="art/work-nestjs-todo-light.svg" alt="nestjs-todo: A to-do list that nags when things are overdue"></a>
 <a href="https://github.com/pengpal/nestjs-todo#gh-dark-mode-only"><img src="art/work-nestjs-todo-dark.svg" alt="nestjs-todo: A to-do list that nags when things are overdue"></a>
 </p>
