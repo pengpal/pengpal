@@ -20,8 +20,7 @@ That's me, humming at the start of the line.<br>The first stretch is from my stu
 <br>
 
 <p>
-<a href="https://github.com/pengpal/tiny-pal#gh-light-mode-only"><img src="art/featured-light.svg" alt=""><img src="art/featured-text-light.svg" alt="This one's waving at you. tiny-pal: Tells you when a Claude Code job stops and needs you"></a>
-<a href="https://github.com/pengpal/tiny-pal#gh-dark-mode-only"><img src="art/featured-dark.svg" alt=""><img src="art/featured-text-dark.svg" alt="This one's waving at you. tiny-pal: Tells you when a Claude Code job stops and needs you"></a>
+<a href="https://github.com/pengpal/tiny-pal"><picture><source media="(prefers-color-scheme: dark)" srcset="art/featured-dark.svg"><img src="art/featured-light.svg" alt=""></picture><picture><source media="(prefers-color-scheme: dark)" srcset="art/featured-text-dark.svg"><img src="art/featured-text-light.svg" alt="This one's waving at you. tiny-pal: Tells you when a Claude Code job stops and needs you"></picture></a>
 </p>
 
 <br>
@@ -32,10 +31,7 @@ That's me, humming at the start of the line.<br>The first stretch is from my stu
 </picture>
 
 <p>
-<a href="https://github.com/pengpal/the-blue-cloud#gh-light-mode-only"><img src="art/work-the-blue-cloud-light.svg" alt="the-blue-cloud: Send a form up to the faculty, see where it is"></a>
-<a href="https://github.com/pengpal/the-blue-cloud#gh-dark-mode-only"><img src="art/work-the-blue-cloud-dark.svg" alt="the-blue-cloud: Send a form up to the faculty, see where it is"></a>
-<a href="https://github.com/pengpal/moodment#gh-light-mode-only"><img src="art/work-moodment-light.svg" alt="moodment: Check in on how you feel, find help close by"></a>
-<a href="https://github.com/pengpal/moodment#gh-dark-mode-only"><img src="art/work-moodment-dark.svg" alt="moodment: Check in on how you feel, find help close by"></a>
-<a href="https://github.com/pengpal/emoodtion#gh-light-mode-only"><img src="art/work-emoodtion-light.svg" alt="emoodtion: Tell it how your day feels, it remembers for you"></a>
-<a href="https://github.com/pengpal/emoodtion#gh-dark-mode-only"><img src="art/work-emoodtion-dark.svg" alt="emoodtion: Tell it how your day feels, it remembers for you"></a>
+<a href="https://github.com/pengpal/the-blue-cloud"><picture><source media="(prefers-color-scheme: dark)" srcset="art/work-the-blue-cloud-dark.svg"><img src="art/work-the-blue-cloud-light.svg" alt="the-blue-cloud: Send a form up to the faculty, see where it is"></picture></a>
+<a href="https://github.com/pengpal/moodment"><picture><source media="(prefers-color-scheme: dark)" srcset="art/work-moodment-dark.svg"><img src="art/work-moodment-light.svg" alt="moodment: Check in on how you feel, find help close by"></picture></a>
+<a href="https://github.com/pengpal/emoodtion"><picture><source media="(prefers-color-scheme: dark)" srcset="art/work-emoodtion-dark.svg"><img src="art/work-emoodtion-light.svg" alt="emoodtion: Tell it how your day feels, it remembers for you"></picture></a>
 </p>

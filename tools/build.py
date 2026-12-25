@@ -374,8 +374,9 @@ def picture(name, alt, narrow=None):
 
 
 def linked(p, names, alts):
-    """GitHub drops links around <picture>, so a linked drawing is written once per theme."""
-    return "\n".join(f'<a href="{USER}/{p["repo"]}#gh-{t}-mode-only">' + "".join(img(n, t, a) for n, a in zip(names, alts)) + "</a>" for t in THEMES)
+    """One plain link around the drawings. Theme switching stays in <picture>, so nothing is added to the address."""
+    drawings = "".join(f'<picture><source media="(prefers-color-scheme: dark)" srcset="art/{n}-dark.svg">{img(n, "light", a)}</picture>' for n, a in zip(names, alts))
+    return f'<a href="{USER}/{p["repo"]}">{drawings}</a>'
 
 
 def main():
