@@ -1,0 +1,33 @@
+{
+  "featured": "tiny-pal",
+  "newest": [],
+  "projects": [
+    {"repo": "good-deal", "label": "good-deal", "about": ["Compare what an item really", "costs at different shops"], "width": 96,
+     "line": "M0 0H24V-34L48 -58L72 -34V0H96",
+     "extra": "<circle cx='48' cy='-38' r='4' fill='none' stroke='{ink}' stroke-width='2.4'/><path d='M38 -16H58' stroke='{ink}' stroke-width='2.6'/>"},
+    {"repo": "aka-gameboy", "label": "gameboy", "about": ["Snake on an M5Stack"], "width": 124,
+     "line": "M0 0H10C26 0 14 -36 30 -36C46 -36 34 0 50 0C66 0 54 -36 70 -36C86 -36 74 0 90 0C104 0 92 -52 106 -54C122 -56 122 -36 108 -36C100 -34 104 0 124 0",
+     "extra": "<circle cx='109' cy='-46' r='2.6' fill='{ink}'/><circle cx='60' cy='-54' r='5' fill='{green}'/>"},
+    {"repo": "aframe-louvre-museum", "label": "louvre", "about": ["The Louvre on a snowy night,", "in 3D"], "width": 108,
+     "line": "M0 0H14L54 -60L94 0H54L34 -30H74L54 0H108",
+     "extra": "<g fill='{ink}'><circle cx='16' cy='-44' r='2.6'/><circle cx='30' cy='-62' r='2.6'/><circle cx='84' cy='-52' r='2.6'/><circle cx='98' cy='-34' r='2.6'/><circle cx='72' cy='-70' r='2.6'/></g>"},
+    {"repo": "callme-20th-century-studios", "label": "callme", "about": ["A practice copy of the", "20th Century Studios website"], "width": 104,
+     "line": "M0 0H30L46 -20L32 -30L60 -50L70 -30L46 -20L62 0H104",
+     "extra": "<path d='M74 -48L88 -58M78 -38L94 -40' stroke='{ink}' stroke-width='2.6'/>"},
+    {"repo": "ecga-frontend", "label": "e-cga", "about": ["Health checks for older patients,", "a student project"], "width": 100,
+     "line": "M0 0H50C4 -26 14 -58 34 -56C44 -55 50 -44 50 -38C50 -44 56 -55 66 -56C86 -58 96 -26 50 0H100",
+     "extra": "<path d='M30 -32H42L46 -42L54 -22L58 -32H70' stroke='{ink}' stroke-width='2.6'/>"},
+    {"repo": "nestjs-todo", "label": "todo", "about": ["A to-do list that nags", "when things are overdue"], "width": 100,
+     "line": "M0 0H22V-54H78V0H100",
+     "extra": "<path d='M36 -28L46 -16L64 -40' stroke='{ink}' stroke-width='4'/>"},
+    {"repo": "emoodtion", "label": "emoodtion", "about": ["Slide to say how you feel,", "look back at it later"], "width": 110,
+     "line": "M0 0C36 0 82 -14 82 -38C82 -66 28 -66 28 -38C28 -14 74 0 110 0",
+     "extra": "<g class='e' fill='{ink}'><circle cx='48' cy='-42' r='2.8'/><circle cx='62' cy='-42' r='2.8'/></g><path d='M46 -32Q55 -22 64 -32' stroke='{ink}' stroke-width='2.6'/>"},
+    {"repo": "the-blue-cloud", "label": "blue-cloud", "about": ["Paperwork for a university", "faculty, out of a Facebook group"], "width": 112,
+     "line": "M0 0H20C-2 -28 26 -42 36 -30C40 -62 78 -56 78 -30C100 -38 108 -6 90 0H112",
+     "extra": ""},
+    {"repo": "tiny-pal", "label": "tiny-pal", "about": ["Tells you when a Claude Code job", "stops and needs you"], "width": 104,
+     "line": "M0 0H46L34 -20C6 -30 14 -68 52 -68C90 -68 98 -30 70 -20L58 0H104",
+     "extra": "<g class='e' fill='{ink}'><circle cx='45' cy='-46' r='2.8'/><circle cx='59' cy='-46' r='2.8'/></g><path d='M47 -36Q52 -32 57 -36' stroke='{ink}' stroke-width='2.4'/><path d='M40 -20H64M46 -11H58' stroke='{ink}' stroke-width='2'/>"}
+  ]
+}
