@@ -192,6 +192,9 @@ STYLE = """svg{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .rays>*{animation:rays 4.4s ease-in-out WAITs infinite}@keyframes rays{0%,60%,to{opacity:1}30%{opacity:.25}}
 .snow>*{animation:snow 7s ease-in-out WAITs infinite}@keyframes snow{0%,50%,to{transform:none;opacity:1}74%{transform:translateY(7px);opacity:0}75%{transform:translateY(-6px);opacity:0}}
 """
+# Two soft blinks and a rest, like someone trying to get your attention.
+CALL = ".call{transform-box:fill-box;transform-origin:center;animation:call 4s ease-in-out WAITs infinite}@keyframes call{0%,24%,48%,to{transform:none;opacity:1}12%,36%{transform:scale(.6);opacity:.25}}\n"
+TUNE = ".tune>*{animation:tune .35s ease-out both}@keyframes tune{from{opacity:0;transform:translateY(7px)}60%{opacity:1;transform:translateY(-4px)}}\n"
 DRAW = """.l{stroke-dasharray:1 1.1;animation:l DURs linear both}@keyframes l{from{stroke-dashoffset:1}}
 .x{animation:x .2s both}@keyframes x{from{opacity:0}}
 .m{animation:m .01s DURs both}@keyframes m{to{visibility:hidden}}
@@ -209,6 +212,8 @@ def svg(w, h, body, title, dur=None, top=0):
     """top adds room above, so the pencil is not cut off while it draws the tall parts."""
     wait = dur or 0  # the gentle movement begins once the line is drawn
     css = STYLE.replace("WAIT", f"{wait:.2f}")
+    css += CALL.replace("WAIT", f"{wait:.2f}") if 'class="call"' in body else ""
+    css += TUNE + stagger("tune", 3, wait, .4) if 'class="tune"' in body else ""
     css += stagger("rays", 3, wait, .35) if 'class="rays"' in body else ""
     css += stagger("snow", 5, wait, 1.3) if 'class="snow"' in body else ""
     css += (DRAW.replace("DUR", f"{dur:.2f}") if dur else "") + STILL
@@ -249,11 +254,29 @@ def note(color, head=(4.8, 3.8), stem="M4 0V-17C6 -11 13 -11 10 -4", width=2.6):
             f'<ellipse cy="1" rx="{head[0]}" ry="{head[1]}" transform="rotate(-18 0 1)" fill="{color}"/>')
 
 
+# The end of the line: it winds back and forth into the five lines of a staff, then comes down like a bar line.
+STAFF = {
+    "width": 230, "label": "",
+    "line": "M0 0H194C205 0 205 -16 194 -16H24C13 -16 13 -32 24 -32H194C205 -32 205 -48 194 -48H24C13 -48 13 -64 24 -64H204"
+            "C212 -64 215 -61 215 -53V-11C215 -3 218 0 225 0H230",
+}
+
+
+def tune(theme):
+    """Three notes on the staff: one alone, then a pair joined by a beam. They come in one by one, as if played."""
+    color = theme["green"]
+    head = lambda x, y: f'<ellipse cx="{x}" cy="{y}" rx="10.5" ry="8" transform="rotate(-18 {x} {y})" fill="{color}"/>'
+    notes = [stroke("M61 -19V-62C64 -51 77 -50 73 -38", 4.6, color) + head(52, -16),
+             stroke("M115 -27V-74", 4.6, color) + head(106, -24),
+             stroke("M161 -35V-82", 4.6, color) + stroke("M115 -72L161 -80", 9, color) + head(152, -32)]
+    return '<g class="tune">' + "".join(f"<g>{n}</g>" for n in notes) + "</g>"
+
+
 def line(projects, w, theme):
     s, gap, x, y, facing = .88, 122, 76, 88, 1
     pts = place(soften(flatten(P_LINE)[0], 1.6), 26, y, 1)
     stops = [(len(pts), f'<g transform="translate(26 {y})">{p_face(theme)}</g>', "")]
-    for p in projects:
+    for p in [*projects, STAFF]:
         size = p["width"] * s
         if (facing > 0 and x + size > w - 50) or (facing < 0 and x - size < 50):
             edge = w - 46 if facing > 0 else 46
@@ -263,7 +286,7 @@ def line(projects, w, theme):
         left = x if facing > 0 else x - size
         drawn_shape = place(shape(p), left, y, s)
         pts += drawn_shape if facing > 0 else drawn_shape[::-1]
-        stops.append((len(pts), f'<g transform="translate({num(left)} {y}) scale({s})">{extra(p, theme)}</g>'
+        stops.append((len(pts), f'<g transform="translate({num(left)} {y}) scale({s})">{tune(theme) if p is STAFF else extra(p, theme)}</g>'
                       + MEDIUM.path(left + size / 2, y + 20, 11.5, p["label"], theme["soft"], center=True),
                       under(p, theme, left, y, s)))
         x += facing * size
@@ -329,11 +352,11 @@ def work(p, theme):
 
 
 def featured_art(p, theme):
-    return svg(int(p["width"] * 1.8 + 20), 150, drawing(p, theme, 0, 0, 4, 142, 1.8, 3.2), p["repo"])
+    return svg(int(p["width"] * 1.8 + 20), 150, drawing(p, theme, 0, 0, 4, 136, 1.8, 3.2), p["repo"])
 
 
 def featured_text(p, theme):
-    body = MEDIUM.path(0, 40, 15, "This one's waving at you", theme["soft"]) + BOLD.path(0, 76, 30, p["repo"], theme["ink"])
+    body = MEDIUM.path(0, 40, 15, "This one's looking out for you", theme["soft"]) + BOLD.path(0, 76, 30, p["repo"], theme["ink"])
     for i, t in enumerate(p["about"]):
         body += MEDIUM.path(0, 104 + i * 20, 15, t, theme["soft"])
     return svg(300, 150, body, p["repo"])
@@ -401,9 +424,9 @@ def main():
     for old in set(ART.rglob("*.svg")) - made:
         old.unlink()
     about = lambda p: f"{p['repo']}: {' '.join(p['about'])}"
-    readme = [picture("line", "One line that draws a letter p, then " + ", ".join(p["label"] for p in projects) + ", and ends at a pencil", "line-narrow"),
+    readme = [picture("line", "One line that draws a letter p, then " + ", ".join(p["label"] for p in projects) + ", then turns into a music staff with three notes and ends at a pencil", "line-narrow"),
               picture("hi", "Hi, I'm pengpal."), "That's me, humming at the start of the line.<br>The first stretch is from my student days, when I'd show up with an idea and friends would jump in.<br>I still like making little things with code, and every time I finish one, the line gets longer.",
-              "<br>", "<p>\n" + linked(star, ["featured", "featured-text"], ["", "This one's waving at you. " + about(star)]) + "\n</p>",
+              "<br>", "<p>\n" + linked(star, ["featured", "featured-text"], ["", "This one's looking out for you. " + about(star)]) + "\n</p>",
               "<br>", picture("newest", "Newest on the line"),
               "<p>\n" + "\n".join(linked(p, [f"work-{p['repo']}"], [about(p)]) for p in newest) + "\n</p>"]
     (ROOT / "README.md").write_text("\n\n".join(readme) + "\n")

@@ -7,7 +7,7 @@
   <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="art/line-narrow-dark.svg">
   <source media="(max-width: 600px)" srcset="art/line-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="art/line-dark.svg">
-  <img src="art/line-light.svg" alt="One line that draws a letter p, then good-deal, gameboy, louvre, callme-20th, e-cga, todo, emoodtion, moodment, blue-cloud, tiny-pal, and ends at a pencil">
+  <img src="art/line-light.svg" alt="One line that draws a letter p, then good-deal, gameboy, louvre, callme-20th, e-cga, todo, emoodtion, moodment, blue-cloud, tiny-pal, then turns into a music staff with three notes and ends at a pencil">
 </picture>
 
 <picture>
@@ -20,7 +20,7 @@ That's me, humming at the start of the line.<br>The first stretch is from my stu
 <br>
 
 <p>
-<a href="https://github.com/pengpal/tiny-pal"><picture><source media="(prefers-color-scheme: dark)" srcset="art/featured-dark.svg"><img src="art/featured-light.svg" alt=""></picture><picture><source media="(prefers-color-scheme: dark)" srcset="art/featured-text-dark.svg"><img src="art/featured-text-light.svg" alt="This one's waving at you. tiny-pal: Tells you when a Claude Code job stops and needs you"></picture></a>
+<a href="https://github.com/pengpal/tiny-pal"><picture><source media="(prefers-color-scheme: dark)" srcset="art/featured-dark.svg"><img src="art/featured-light.svg" alt=""></picture><picture><source media="(prefers-color-scheme: dark)" srcset="art/featured-text-dark.svg"><img src="art/featured-text-light.svg" alt="This one's looking out for you. tiny-pal: Tells you when a Claude Code job stops and needs you"></picture></a>
 </p>
 
 <br>
