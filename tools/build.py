@@ -15,8 +15,8 @@ ART = ROOT / "art"
 USER = "https://github.com/pengpal"
 GREEN, BLUSH = "#4FB783", "#FFA9C0"
 THEMES = {
-    "light": dict(ink="#000", soft="#59636e", green=GREEN),
-    "dark": dict(ink="#f0f6fc", soft="#9198a1", green=GREEN),
+    "light": dict(ink="#000", paper="#fff", soft="#59636e", green=GREEN),
+    "dark": dict(ink="#f0f6fc", paper="#0d1117", soft="#9198a1", green=GREEN),
 }
 
 
@@ -198,7 +198,6 @@ TUNE = ".tune>*{animation:tune .35s ease-out both}@keyframes tune{from{opacity:0
 DRAW = """.l{stroke-dasharray:1 1.1;animation:l DURs linear both}@keyframes l{from{stroke-dashoffset:1}}
 .x{animation:x .2s both}@keyframes x{from{opacity:0}}
 .m{animation:m .01s DURs both}@keyframes m{to{visibility:hidden}}
-.n{animation:n 4s ease-in-out infinite}@keyframes n{50%{transform:translateY(-2.5px) rotate(9deg)}}
 """
 STILL = "@media (prefers-reduced-motion:reduce){*{animation:none!important}.m{display:none}}"
 
@@ -238,20 +237,37 @@ def drawn(pts, stops, theme, width, dur, facing):
     return body
 
 
-# The letter p: up the stem, back down, once around the bowl, and out along the ground.
-P_LINE = ("M-14 28V-50V-23C-14 -53 32 -53 32 -23C32 -8 21 0 9 0C-3 0 -14 -8 -14 -23C-14 -8 -3 0 9 0H50")
+# The letter p is a music note with its stem down: a solid, tilted head. The logo and the avatar use the same shape.
+HEAD = dict(x=10, y=-21.3, rx=26, ry=20.4, tilt=-20)
+
+
+def head_at(degrees):
+    """A point on the edge of the head. 180 is the left end, 270 the top, 90 the bottom, before the tilt."""
+    a, t = math.radians(degrees), math.radians(HEAD["tilt"])
+    x, y = HEAD["rx"] * math.cos(a), HEAD["ry"] * math.sin(a)
+    return HEAD["x"] + x * math.cos(t) - y * math.sin(t), HEAD["y"] + x * math.sin(t) + y * math.cos(t)
+
+
+def p_line():
+    """Up the stem, once around the head, back along its lower edge, and out along the ground."""
+    left = min(range(120, 240), key=lambda a: head_at(a)[0])
+    low = max(range(30, 150), key=lambda a: head_at(a)[1])
+    around = [head_at(a) for a in range(left, left + 361, 5)]
+    back = [head_at(a) for a in range(left, low, -5)]
+    return [(around[0][0], 38), *around, *back, head_at(low), (HEAD["x"] + 16, 0), (50, 0)]
 
 
 def p_face(theme):
-    ink = theme["ink"]
-    return (f'<g class="e" fill="{ink}"><circle cx="2" cy="-25" r="2.8"/><circle cx="16" cy="-25" r="2.8"/></g>'
-            + stroke("M4 -15Q9 -11 14 -15", 2.4, ink)
-            + f'<g fill="{BLUSH}"><circle cx="-1.500" cy="-20.500" r="2.700"/><circle cx="19.500" cy="-20.500" r="2.700"/></g>')
+    ink, paper = theme["ink"], theme["paper"]
+    return (f'<ellipse cx="{HEAD["x"]}" cy="{HEAD["y"]}" rx="{HEAD["rx"]}" ry="{HEAD["ry"]}" transform="rotate({HEAD["tilt"]} {HEAD["x"]} {HEAD["y"]})" fill="{ink}"/>'
+            f'<g transform="translate({HEAD["x"]} {HEAD["y"]}) scale(.72)">{smile(paper)}</g>')
 
 
-def note(color, head=(4.8, 3.8), stem="M4 0V-17C6 -11 13 -11 10 -4", width=2.6):
-    return (f'<path d="{stem}" stroke="{color}" stroke-width="{width}"/>'
-            f'<ellipse cy="1" rx="{head[0]}" ry="{head[1]}" transform="rotate(-18 0 1)" fill="{color}"/>')
+def smile(color):
+    """Eyes, mouth and cheeks around 0,0, leaning a little with the head."""
+    return (f'<g transform="rotate(-8)"><g class="e" fill="{color}"><circle cx="-14.6" cy="-4.9" r="5.6"/><circle cx="14.6" cy="-4.9" r="5.6"/></g>'
+            f'<path d="{wobble(flatten("M-8 8.5Q0 15.8 8 8.5")[0], .3)}" stroke="{color}" stroke-width="4.9"/>'
+            f'<g fill="{BLUSH}"><circle cx="-25.6" cy="7.3" r="5.6"/><circle cx="25.6" cy="7.3" r="5.6"/></g></g>')
 
 
 # The end of the line: it winds back and forth into the five lines of a staff, then comes down like a bar line.
@@ -274,7 +290,7 @@ def tune(theme):
 
 def line(projects, w, theme):
     s, gap, x, y, facing = .88, 122, 76, 88, 1
-    pts = place(soften(flatten(P_LINE)[0], 1.6), 26, y, 1)
+    pts = place(soften(p_line(), 1.6), 26, y, 1)
     stops = [(len(pts), f'<g transform="translate(26 {y})">{p_face(theme)}</g>', "")]
     for p in [*projects, STAFF]:
         size = p["width"] * s
@@ -291,7 +307,6 @@ def line(projects, w, theme):
                       under(p, theme, left, y, s)))
         x += facing * size
     pts.append((x + facing * 18, y))
-    stops.append((len(pts), f'<g transform="translate(67 38) rotate(8)"><g class="n">{note(GREEN)}</g></g>', ""))
     dur = min(6, length(pts) / 760)
     body = drawn(pts, stops, theme, 4, dur, facing)
     return svg(w, y + 34, body, "pengpal: " + ", ".join(p["label"] for p in projects), dur, 20)
@@ -367,13 +382,14 @@ def words(text, size, theme):
 
 
 def avatar():
-    ink = "#000"
-    head = stroke("M-34 9C-34 -26.640 28 -26.640 28 9C28 44.640 -34 44.640 -34 9", 8.5, ink, "#fff")
-    face = (f'<g transform="translate(-3 9) scale(.95)"><g fill="{ink}"><circle cx="-11" cy="-3" r="4.200"/><circle cx="11" cy="-3" r="4.200"/></g>'
-            + stroke("M-6 7Q0 13 6 7", 3.6, ink) + f'<g fill="{BLUSH}"><circle cx="-18.500" cy="6" r="3.900"/><circle cx="18.500" cy="6" r="3.900"/></g></g>')
-    tune = f'<g transform="translate(30 -22) rotate(8)">{note(ink, (7.5, 6), "M5 0V-22C8 -13 18 -13 14 -3", 5)}</g>'
+    """The first p of the logo, close up and smiling."""
+    ink, s, x, y = "#000", 2.1, 4, -6
+    stem = x - 16.75 * s  # its outer edge meets the left end of the head
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="-64 -64 128 128" fill="none" stroke-linecap="round" stroke-linejoin="round">'
-            f'<title>pengpal</title><rect x="-64" y="-64" width="128" height="128" fill="{GREEN}"/>{stroke("M-34 -30V70", 8.5, ink)}{head}{face}{tune}</svg>\n')
+            f'<title>pengpal</title><rect x="-64" y="-64" width="128" height="128" fill="{GREEN}"/>'
+            f'<ellipse cx="{x}" cy="{y}" rx="{num(21 * s)}" ry="{num(16.5 * s)}" transform="rotate(-20 {x} {y})" fill="{ink}"/>'
+            f'<path d="M{num(stem)} {num(y + 4 * s)}V72" stroke="{ink}" stroke-width="{7.5 * s}"/>'
+            f'<g transform="translate({x} {y})">{smile("#fff")}</g></svg>\n')
 
 
 # ---------- README
